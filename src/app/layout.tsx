@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Press_Start_2P } from "next/font/google";
 import { LocaleProvider } from "@/features/i18n/LocaleProvider";
+import { pages, SITE_URL } from "@/features/seo/siteConfig";
 import "./globals.css";
 
 const pressStart2P = Press_Start_2P({
@@ -9,9 +10,15 @@ const pressStart2P = Press_Start_2P({
   variable: "--font-press-start-2p",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#e60012",
+};
+
+// canonical / openGraph / twitter は全ページへ引き継がれてしまうため、ここには書かない。
+// ページごとに createPageMetadata で指定する。
 export const metadata: Metadata = {
-  title: "Portfolio ogison",
-  description: "ogisonのポートフォリオサイトです。",
+  title: pages.title.title,
+  description: pages.title.description,
   keywords: [
     "ogison",
     "ポートフォリオ",
@@ -31,30 +38,7 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://portfolio-ogison.vercel.app"),
-  openGraph: {
-    type: "website",
-    locale: "ja_JP",
-    url: "/",
-    siteName: "ogison Portfolio",
-    title: "Portfolio ogison",
-    description: "ogisonのポートフォリオサイトです。",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Portfolio ogison",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Portfolio ogison",
-    description: "ogisonのポートフォリオサイトです。",
-    images: ["/og-image.png"],
-    creator: "@ogison",
-  },
+  metadataBase: new URL(SITE_URL),
   robots: {
     index: true,
     follow: true,
@@ -65,9 +49,6 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-snippet": -1,
     },
-  },
-  alternates: {
-    canonical: "/",
   },
   verification: {
     google: "kGf0matDnhBKNGaFptGUpEggZz8BX5vWs4-uz3r6_wE",
@@ -82,11 +63,9 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="theme-color" content="#e60012" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href="https://unpkg.com/nes.css@2.3.0/css/nes.min.css" />

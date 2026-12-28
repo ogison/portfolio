@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
+import JsonLd from "@/features/seo/JsonLd";
+import { createPageMetadata, pages } from "@/features/seo/siteConfig";
+import { shopPageJsonLd } from "@/features/seo/structuredData";
 import WorksPageContent from "@/features/shop/WorksPageContent";
 
-export const metadata: Metadata = {
-  title: "Works - Portfolio ogison",
-  description: "ogisonの作品一覧",
-};
+export const metadata: Metadata = createPageMetadata(pages.shop);
 
 export default function WorksPage() {
-  return <WorksPageContent />;
+  return (
+    <>
+      <JsonLd data={shopPageJsonLd} />
+      <WorksPageContent />
+    </>
+  );
 }

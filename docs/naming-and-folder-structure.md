@@ -32,6 +32,7 @@ Follow Next.js reserved names:
 - `page.tsx`
 - `layout.tsx`
 - `sitemap.ts`
+- `robots.ts`
 - `globals.css`
 
 Do not rename reserved routing files to PascalCase.
@@ -45,6 +46,7 @@ src/
     layout.tsx
     globals.css
     sitemap.ts
+    robots.ts
     home/
       page.tsx
     shop/
@@ -77,6 +79,10 @@ src/
       messages.ts
       useSound.ts
       contactUtils.tsx
+    seo/
+      JsonLd.tsx
+      siteConfig.ts
+      structuredData.ts
     shop/
       WorksPageContent.tsx
       WorksPageContent.module.scss

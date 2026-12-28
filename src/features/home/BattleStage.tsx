@@ -56,7 +56,7 @@ export default function BattleStage({ isTyping = false, flashKey = 0 }: BattleSt
 
       <div className={styles.encounter}>
         <PixelAvatar isTyping={isTyping} className={styles.avatar} />
-        <p className={styles.appeared}>{appearedText[locale]}</p>
+        <h1 className={styles.appeared}>{appearedText[locale]}</h1>
       </div>
     </div>
   );

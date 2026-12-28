@@ -13,7 +13,7 @@ Apply these conventions for all new and modified files:
 - React component files in `src/components` and `src/features`: `PascalCase.tsx`
 - Component style files: `PascalCase.module.scss` (same base name as component)
 - Hooks/utilities: `camelCase.ts` or `camelCase.tsx`
-- Next.js App Router reserved files in `src/app` remain reserved names (`page.tsx`, `layout.tsx`, `sitemap.ts`, `globals.css`)
+- Next.js App Router reserved files in `src/app` remain reserved names (`page.tsx`, `layout.tsx`, `sitemap.ts`, `robots.ts`, `globals.css`)
 - Use `@/` alias for cross-folder imports
 
 ## Folder Responsibility

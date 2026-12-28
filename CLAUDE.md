@@ -30,7 +30,7 @@ The canonical rules live in `docs/naming-and-folder-structure.md`. `AGENTS.md` c
 - Components in `src/components` and `src/features`: `PascalCase.tsx`
 - Styles: `PascalCase.module.scss`, same base name as its component, same folder
 - Hooks/utilities: `camelCase.ts` / `camelCase.tsx`
-- `src/app` keeps Next.js reserved names (`page.tsx`, `layout.tsx`, `sitemap.ts`, `globals.css`)
+- `src/app` keeps Next.js reserved names (`page.tsx`, `layout.tsx`, `sitemap.ts`, `robots.ts`, `globals.css`)
 - Cross-folder imports use the `@/` alias; relative imports only within the same feature folder
 
 Layer responsibility: `app/` = routes + metadata only · `components/` = cross-feature UI · `features/` = domain UI and logic grouped by feature.
@@ -40,7 +40,7 @@ Layer responsibility: `app/` = routes + metadata only · `components/` = cross-f
 ### Route flow
 
 ```
-/         src/app/page.tsx      → StartScreen; Enter or click fades out and router.push("/home")
+/         src/app/page.tsx      → components/StartScreen.tsx; Enter or click fades out and router.push("/home"); bottom links to /shop, GitHub, X, Qiita
 /home     src/app/home/page.tsx → features/home/Home.tsx   (battle screen: BattleStage + command list + message window)
 /shop     src/app/shop/page.tsx → features/shop/WorksPageContent.tsx (shop screen: ShopStage + goods list + message window)
 ```
@@ -93,7 +93,7 @@ Rules when adding or editing content:
 - **`about` should have the same number of entries in both locales** (the index is reused across a language switch).
 - Locale-independent chrome (`NAME` / `JOB` / `LV` / `HP` / `MP`, `OPEN PROJECT`, `PRESS ENTER KEY`, prices in `G`) is intentionally left in English as retro-game styling — don't translate it. The settings panel is the exception: its section labels read `げんご` / `サウンド` in Japanese, matching the in-world tone of the menu items.
 
-Not covered by the toggle: `app/layout.tsx` metadata, OG tags, `sitemap.ts`, and `public/manifest.json` are still Japanese-only, since a client-side toggle cannot vary server-rendered `<head>`. Moving to `/ja` + `/en` route segments is what that would require.
+Not covered by the toggle: page metadata and JSON-LD (`src/features/seo/`), OG tags, `sitemap.ts`, and `public/manifest.json` are still Japanese-only, since a client-side toggle cannot vary server-rendered `<head>`. Moving to `/ja` + `/en` route segments is what that would require.
 
 ## Styling
 
@@ -112,11 +112,23 @@ Two global rules in `globals.css` will fight you if you don't know about them:
 
 Fonts: `Press Start 2P` via `next/font` (exposed as `--font-press-start-2p`, applied through the `.font-press-start` class); body defaults to `DotGothic16`. `image-rendering: pixelated` is set globally on `body`.
 
+## SEO
+
+The goal is ranking `/` for the query "ogison". Everything lives in `src/features/seo/`:
+
+- `siteConfig.ts` — `SITE_URL`, `SITE_NAME`, the `pages` table (path / title / description), and `createPageMetadata()`. `sitemap.ts` outputs `pages` as is, so **adding a route means adding it to `pages`** and exporting `metadata = createPageMetadata(pages.x)` from its `page.tsx`.
+- `structuredData.ts` + `JsonLd.tsx` — schema.org data: `WebSite` + `ProfilePage`/`Person` on `/`, the works list on `/shop`. `Person.sameAs` comes from `contactLinks`.
+
+Do not regress these:
+
+- **Never put `alternates.canonical` or `openGraph` in `layout.tsx`.** Every page inherits them, so `/home` and `/shop` end up declaring `/` as their canonical URL and drop out of the index.
+- **Never disallow `/_next/` in `robots.ts`.** Google needs the JS and CSS to render the pages.
+- **Keep the title screen's links as real `<a href>` elements.** `router.push` alone is invisible to crawlers.
+
 ## Config notes
 
 - `next.config.ts` sets security headers, one-year immutable caching for `/fonts`, `/images`, `/sounds`, AVIF/WebP image formats, `experimental.optimizeCss` (needs the `critters` dep), and strips `console.*` in production builds — so `console.log` debugging only works in dev.
-- `NEXT_PUBLIC_APP_URL` overrides the canonical base URL used by `layout.tsx` metadata and `sitemap.ts`; it falls back to the Vercel URL.
-- `app/sitemap.ts` currently advertises `/about`, `/projects`, `/skills`, `/demos`, `/writing`, `/resume`, `/contact` — **none of these routes exist**. The only real routes are `/`, `/home`, `/shop`.
+- `NEXT_PUBLIC_APP_URL` overrides the canonical base URL (`SITE_URL` in `src/features/seo/siteConfig.ts`) used by metadata, JSON-LD, `sitemap.ts`, and `robots.ts`; it falls back to the Vercel URL.
 - `.github/workflows/claude.yml` runs claude-code-action on `@claude` mentions in issues/PR comments, with a Japanese-response system prompt.
 
 ## Planned direction
