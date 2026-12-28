@@ -66,7 +66,7 @@ export default function WorksShowcase({
     <div className={styles.container} tabIndex={0} onKeyDown={handleKeyDown}>
       <span className={styles.cornerBottomLeft} aria-hidden="true"></span>
       <span className={styles.cornerBottomRight} aria-hidden="true"></span>
-      <p className={styles.title}>{titleByLocale[locale]}</p>
+      <h1 className={styles.title}>{titleByLocale[locale]}</h1>
       <ul className={styles.list}>
         {works.map((item, index) => (
           <li

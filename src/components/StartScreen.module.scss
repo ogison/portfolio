@@ -46,6 +46,45 @@
   }
 }
 
+.lead {
+  margin-top: 3rem;
+  font-family: "DotGothic16", sans-serif;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  text-align: center;
+  white-space: pre-line;
+
+  @media (min-width: 640px) {
+    font-size: 1rem;
+  }
+}
+
+.links {
+  position: absolute;
+  bottom: 2rem;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  width: 100%;
+  font-size: 0.625rem;
+
+  @media (min-width: 640px) {
+    gap: 2.5rem;
+    font-size: 0.75rem;
+  }
+
+  a {
+    padding: 0.5rem 0;
+  }
+
+  a:hover,
+  a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.5em;
+  }
+}
+
 /* Tailwind の animate-pulse を再現 */
 @keyframes pulse {
   0%,
