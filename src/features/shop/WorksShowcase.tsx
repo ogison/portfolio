@@ -60,24 +60,44 @@ export default function WorksShowcase({
     }
   };
 
+  // ボタンにフォーカスがあるときに Space を押すと、keydown の決定に加えて
+  // ブラウザ標準のクリックも走り、二重に決定されることがあるので止める。
+  const handleKeyUp = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === " ") {
+      event.preventDefault();
+    }
+  };
+
   const { locale } = useLocale();
 
   return (
-    <div className={styles.container} tabIndex={0} onKeyDown={handleKeyDown}>
+    <div
+      className={styles.container}
+      role="group"
+      aria-label={titleByLocale[locale]}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
+    >
       <span className={styles.cornerBottomLeft} aria-hidden="true"></span>
       <span className={styles.cornerBottomRight} aria-hidden="true"></span>
       <h1 className={styles.title}>{titleByLocale[locale]}</h1>
       <ul className={styles.list}>
         {works.map((item, index) => (
-          <li
-            key={item.id}
-            className={`${styles.listItem} ${index === activeIndex ? styles.active : ""} ${
-              index === selectedIndex ? styles.selected : ""
-            }`}
-            onClick={() => onSelect(index)}
-          >
-            <span className={styles.itemName}>{item.title}</span>
-            <span className={`${styles.itemPrice} font-press-start`}>{item.price}</span>
+          <li key={item.id}>
+            {/* キー操作は外側の枠がまとめて受け持つので、Tab では1つずつ止まらないようにする。 */}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-pressed={index === selectedIndex}
+              className={`${styles.listItem} ${index === activeIndex ? styles.active : ""} ${
+                index === selectedIndex ? styles.selected : ""
+              }`}
+              onClick={() => onSelect(index)}
+            >
+              <span className={styles.itemName}>{item.title}</span>
+              <span className={`${styles.itemPrice} font-press-start`}>{item.price}</span>
+            </button>
           </li>
         ))}
       </ul>

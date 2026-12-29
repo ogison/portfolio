@@ -11,8 +11,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 2px solid #fff;
   background-color: var(--background);
@@ -20,9 +20,20 @@
   cursor: pointer;
   transition: background-color 0.15s;
 
-  &:hover,
+  @media (min-width: 640px) {
+    width: 36px;
+    height: 36px;
+  }
+
   &.triggerOpen {
     background-color: var(--accent);
+  }
+
+  // タッチ端末では hover が指を離したあとも残るため、マウスのときだけ効かせる。
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--accent);
+    }
   }
 }
 
@@ -36,11 +47,15 @@
 .notch {
   position: absolute;
   top: 100%;
-  right: 13px;
+  right: 17px;
   width: 10px;
   height: 10px;
   background-color: #fff;
   pointer-events: none;
+
+  @media (min-width: 640px) {
+    right: 13px;
+  }
 }
 
 .panel {
@@ -143,8 +158,10 @@
     color 0.15s,
     background-color 0.15s;
 
-  &:hover {
-    color: var(--accent) !important;
+  @media (hover: hover) {
+    &:hover {
+      color: var(--accent) !important;
+    }
   }
 
   // ▶ は選択中だけ見せる。領域は常に確保しておき、

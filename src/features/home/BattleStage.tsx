@@ -41,7 +41,7 @@ export default function BattleStage({ isTyping = false, flashKey = 0 }: BattleSt
       </div>
 
       <div className={styles.status}>
-        <div className={styles.statusList}>
+        <div className={`${styles.statusList} font-press-start`}>
           <p>{NAME}</p>
           <p className={styles.job}>{JOB}</p>
           <p>LV : {level}</p>

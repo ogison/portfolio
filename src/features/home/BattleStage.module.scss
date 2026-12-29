@@ -4,7 +4,9 @@
 
 .stage {
   position: relative;
-  height: 330px;
+  height: clamp(136px, 27vh, 220px);
+  height: clamp(136px, 27svh, 220px);
+  flex-shrink: 0;
   border: 4px solid #fff;
   background-color: var(--background);
   box-sizing: border-box;
@@ -80,7 +82,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 56px;
+  height: 36px;
   background: linear-gradient(#1a1030, #3a1010);
 
   @media (min-width: 640px) {
@@ -92,7 +94,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 52px;
+  bottom: 34px;
   height: 4px;
   background-color: #6a2020;
 
@@ -216,25 +218,32 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding-top: 96px;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-bottom: 5px;
   pointer-events: none;
 
   @media (min-width: 640px) {
+    justify-content: flex-start;
     gap: 20px;
     padding-top: 64px;
+    padding-bottom: 0;
   }
 }
 
 .avatar {
-  width: 130px;
-  height: 130px;
+  width: 96px;
+  height: 96px;
+  // 左上のステータス枠と右上の設定ギアのあいだに収まるよう、中央から右へ 36px ずらす。
+  // transform は spriteBob が使うので、位置合わせには margin を使う。
+  margin-left: 72px;
   padding: 0.25rem;
   animation: spriteBob 0.9s step-end infinite;
 
   @media (min-width: 640px) {
     width: 200px;
     height: 200px;
+    margin-left: 0;
   }
 }
 

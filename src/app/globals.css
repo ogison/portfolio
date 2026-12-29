@@ -17,21 +17,26 @@ body,
 #__next {
   margin: 0;
   padding: 0;
-  min-height: 100dvh; /* モバイルのアドレスバー変動に強い */
+  /* 100vh や 100dvh だと、スマホでアドレスバーの分だけ余計にスクロールできてしまう */
+  min-height: 100vh;
+  min-height: 100svh;
   background-color: #000 !important; /* 最優先で黒 */
 }
 
 html,
 body {
   background-color: #000;
-  min-height: 100vh;
   margin: 0; /* ← これがないと外側に白い余白が出ることがあります */
   padding: 0;
 }
 
+/* NES.css も body に font-family を指定しているため、読み込み順に左右されないよう詳細度で上回る */
+html body {
+  font-family: var(--font-dot-gothic-16), sans-serif;
+}
+
 body {
   color: var(--foreground);
-  font-family: "DotGothic16", sans-serif;
   image-rendering: -moz-crisp-edges;
   image-rendering: -webkit-crisp-edges;
   image-rendering: pixelated;

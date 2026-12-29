@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
 import type { MenuItem } from "../menu/MenuGrid";
 import styles from "./MessageWindow.module.scss";
 import { useLocale } from "@/features/i18n/LocaleProvider";
@@ -18,6 +18,7 @@ interface MessageWindowProps {
 const BASE_SPEED = 20; // 1文字あたりの基本スピード（ms）
 const MAX_TYPING_DURATION = 4000; // 表示し切るまでの上限（ms）
 const MIN_INTERVAL = 16; // setIntervalの実用的な下限（ms）
+const PAGE_SCROLL_RATIO = 0.85; // タップで読み進める量。前の行を少し残して、読んでいた位置を見失わないようにする
 
 // メッセージ量に応じて表示スピードを動的に計算する。
 // 基本は1文字20msだが、そのままだと4秒を超える長さのときは
@@ -44,6 +45,10 @@ export default function MessageWindow({
   const [displayedText, setDisplayedText] = useState("");
   const [showCursor, setShowCursor] = useState(false);
   const [isTypingComplete, setIsTypingComplete] = useState(false);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
+  const textAreaRef = useRef<HTMLDivElement>(null);
+  // 文字送りの途中だけ入る。呼ぶと残りをまとめて表示する。
+  const completeTypingRef = useRef<(() => void) | null>(null);
 
   const { soundEnabled } = useSoundSettings();
   const { locale } = useLocale();
@@ -88,6 +93,16 @@ export default function MessageWindow({
       typeSound.play();
     }
 
+    const completeTyping = () => {
+      clearInterval(typeInterval);
+      completeTypingRef.current = null;
+      typeSound.stop();
+      setDisplayedText(message);
+      setShowCursor(true);
+      setIsTypingComplete(true);
+      onTypingChange?.(false);
+    };
+
     const typeInterval = setInterval(() => {
       if (currentIndex < message.length) {
         const nextIndex = Math.min(currentIndex + charsPerTick, message.length);
@@ -107,22 +122,50 @@ export default function MessageWindow({
 
         currentIndex = nextIndex;
       } else {
-        if (soundEnabled) {
-          typeSound.stop();
-        }
-        setShowCursor(true);
-        setIsTypingComplete(true);
-        onTypingChange?.(false);
-        clearInterval(typeInterval);
+        completeTyping();
       }
     }, typingSpeed);
+    completeTypingRef.current = completeTyping;
 
     return () => {
       clearInterval(typeInterval);
+      completeTypingRef.current = null;
       typeSound.stop();
       onTypingChange?.(false);
     };
   }, [customMessage, selectedMenuItem, onTypingChange, soundEnabled, locale]);
+
+  const updateHasMoreBelow = useCallback(() => {
+    const textArea = textAreaRef.current;
+    if (textArea) {
+      const remaining = textArea.scrollHeight - textArea.clientHeight - textArea.scrollTop;
+      setHasMoreBelow(remaining > 4);
+    }
+  }, []);
+
+  useEffect(() => {
+    updateHasMoreBelow();
+  }, [displayedText, isTypingComplete, updateHasMoreBelow]);
+
+  useEffect(() => {
+    window.addEventListener("resize", updateHasMoreBelow);
+    return () => window.removeEventListener("resize", updateHasMoreBelow);
+  }, [updateHasMoreBelow]);
+
+  // RPGのメッセージ送りと同じ操作。文字送りの途中なら全文を出し、続きがあれば読み進める。
+  const handleAdvance = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest("a")) {
+      return;
+    }
+    if (completeTypingRef.current) {
+      completeTypingRef.current();
+      return;
+    }
+    const textArea = textAreaRef.current;
+    if (textArea && hasMoreBelow) {
+      textArea.scrollBy({ top: textArea.clientHeight * PAGE_SCROLL_RATIO, behavior: "smooth" });
+    }
+  };
 
   const formatText = (text: string) => {
     const lines = text.split("\n");
@@ -137,7 +180,7 @@ export default function MessageWindow({
     }
 
     if (selectedMenuItem === "contact") {
-      return formatContactText(text, isTypingComplete, styles.link);
+      return formatContactText(text, isTypingComplete, styles.link, styles.linkLine);
     }
 
     if (selectedMenuItem === "works") {
@@ -153,14 +196,16 @@ export default function MessageWindow({
   };
 
   return (
-    <div className={`${styles.container} ${styles.bottomCorners}`}>
-      <div className={styles.textArea}>
+    <div className={`${styles.container} ${styles.bottomCorners}`} onClick={handleAdvance}>
+      <div className={styles.textArea} ref={textAreaRef} onScroll={updateHasMoreBelow}>
         <p className={styles.text}>
           {formatText(displayedText)}
           {showCursor && <span className={styles.cursor}></span>}
         </p>
       </div>
-      <div className={styles.arrow}>▼</div>
+      <div className={`${styles.arrow} ${hasMoreBelow ? "" : styles.arrowIdle}`} aria-hidden="true">
+        ▼
+      </div>
     </div>
   );
 }

@@ -5,23 +5,23 @@ import { useRouter } from "next/navigation";
 import BattleStage from "./BattleStage";
 import styles from "./Home.module.scss";
 import { type Locale, useLocale } from "@/features/i18n/LocaleProvider";
-import MenuGrid, { type MenuItem } from "@/features/menu/MenuGrid";
+import MenuGrid, { type MenuEntry, type MenuItem } from "@/features/menu/MenuGrid";
 import { useBeep } from "@/features/message/useBeep";
 import MessageWindow from "@/features/message/MessageWindow";
 
-// ラベルの並びは MessageWindow の welcome メッセージの箇条書きと対応させること。
-const menuItemsByLocale: Record<Locale, Array<{ id: MenuItem; label: string }>> = {
+// label と note をつなげた表記は、MessageWindow の welcome メッセージの箇条書きと対応させること。
+const menuItemsByLocale: Record<Locale, MenuEntry[]> = {
   ja: [
     { id: "about", label: "はなす" },
-    { id: "skills", label: "封印の書物（スキル） " },
-    { id: "works", label: "展示された宝（作品） " },
-    { id: "contact", label: "旅人へのしるべ（コンタクト）" },
+    { id: "skills", label: "封印の書物", note: "（スキル）" },
+    { id: "works", label: "展示された宝", note: "（作品）" },
+    { id: "contact", label: "旅人へのしるべ", note: "（コンタクト）" },
   ],
   en: [
     { id: "about", label: "Talk" },
-    { id: "skills", label: "The Sealed Tome (Skills)" },
-    { id: "works", label: "Treasures on Display (Works)" },
-    { id: "contact", label: "Signpost for Travelers (Contact)" },
+    { id: "skills", label: "The Sealed Tome", note: " (Skills)" },
+    { id: "works", label: "Treasures on Display", note: " (Works)" },
+    { id: "contact", label: "Signpost for Travelers", note: " (Contact)" },
   ],
 };
 

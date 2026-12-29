@@ -46,12 +46,28 @@
   }
 }
 
+// Enter キーのない端末では TAP TO START を見せる。
+.forTouch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .forKeyboard {
+    display: none;
+  }
+
+  .forTouch {
+    display: inline;
+  }
+}
+
 .lead {
   margin-top: 3rem;
-  font-family: "DotGothic16", sans-serif;
-  font-size: 0.75rem;
+  font-family: var(--font-dot-gothic-16), sans-serif;
+  font-size: 0.875rem;
   line-height: 1.8;
   text-align: center;
+  text-wrap: balance;
   white-space: pre-line;
 
   @media (min-width: 640px) {
@@ -61,21 +77,35 @@
 
 .links {
   position: absolute;
-  bottom: 2rem;
+  bottom: 1.25rem;
   left: 0;
   display: flex;
   justify-content: center;
-  gap: 1.25rem;
+  gap: 0.5rem;
   width: 100%;
   font-size: 0.625rem;
 
   @media (min-width: 640px) {
+    bottom: 2rem;
     gap: 2.5rem;
     font-size: 0.75rem;
   }
 
+  // 指で押せるよう 44px 四方以上を確保する。
   a {
-    padding: 0.5rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.5rem;
+
+    @media (min-width: 640px) {
+      display: block;
+      min-width: 0;
+      min-height: 0;
+      padding: 0.5rem 0;
+    }
   }
 
   a:hover,

@@ -4,7 +4,8 @@
 
 .stage {
   position: relative;
-  height: 330px;
+  height: 140px;
+  flex-shrink: 0;
   border: 4px solid #fff;
   background-color: var(--background);
   box-sizing: border-box;
@@ -81,7 +82,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 56px;
+  height: 28px;
   z-index: 2;
   background-color: #3a2c12;
   background-image:
@@ -100,7 +101,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 52px;
+  bottom: 26px;
   height: 5px;
   background-color: #a3822f;
   z-index: 2;
@@ -111,19 +112,19 @@
   }
 }
 
+// 所持金は横幅に余裕のある画面でだけ出す（/home の JOB と同じ扱い）。
 .purse {
+  display: none;
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 16px;
+  left: 16px;
   z-index: 3;
-  padding: 4px 8px;
+  padding: 10px 14px;
   border: 4px solid #fff;
   background-color: var(--background);
 
   @media (min-width: 640px) {
-    top: 16px;
-    left: 16px;
-    padding: 10px 14px;
+    display: block;
   }
 
   &::before {
@@ -150,13 +151,8 @@
 }
 
 .purseList {
-  font-size: 9px;
-  line-height: 1.8;
-
-  @media (min-width: 640px) {
-    font-size: 13px;
-    line-height: 1.9;
-  }
+  font-size: 13px;
+  line-height: 1.9;
 
   p {
     margin: 0;
@@ -179,8 +175,8 @@
 // 店主。カウンターの向こうに立たせたいので、カウンターより下の層に置く。
 .keeper {
   position: absolute;
-  left: 10px;
-  bottom: 44px;
+  left: 6px;
+  bottom: 22px;
   z-index: 1;
 
   @media (min-width: 640px) {
@@ -190,8 +186,8 @@
 }
 
 .keeperAvatar {
-  width: 118px;
-  height: 118px;
+  width: 88px;
+  height: 88px;
   animation: spriteBob 0.9s step-end infinite;
 
   @media (min-width: 640px) {
@@ -204,18 +200,20 @@
 // 選び直すたびに key が変わって再マウントし、置いた瞬間の演出が流れる。
 // 作品名の長さや未選択かどうかで枠が動かないよう、幅は枠と同じに固定し、
 // 名前・値段・リンクは高さを決めた .goodsCaption に閉じ込める。
+// スマホは舞台が低いので、枠の右に名前・値段・リンクを並べる。
 .goods {
   position: absolute;
-  right: 14px;
-  bottom: 62px;
+  left: 104px;
+  right: 8px;
+  bottom: 34px;
   z-index: 3;
-  width: 148px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+  align-items: flex-end;
+  gap: 8px;
 
   @media (min-width: 640px) {
+    flex-direction: column;
+    align-items: center;
     left: 50%;
     right: auto;
     margin-left: -84px; // width の半分。transform は goodsPop が使うので位置合わせには使わない
@@ -227,28 +225,35 @@
 
 // 中身が減っても縮まない箱。下端（リンク）の位置も揃う。
 .goodsCaption {
-  width: 100%;
-  height: 84px;
+  flex: 1;
+  min-width: 0;
+  height: 86px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
-  gap: 5px;
+  gap: 4px;
   overflow: hidden;
 
   @media (min-width: 640px) {
+    flex: none;
+    align-items: center;
+    width: 100%;
     height: 113px;
     gap: 8px;
   }
 }
 
 .goodsPlaced {
-  animation: goodsPop 0.18s steps(3) both;
+  @media (min-width: 640px) {
+    animation: goodsPop 0.18s steps(3) both;
+  }
 }
 
 .goodsFrame {
-  width: 116px;
-  height: 116px;
+  flex-shrink: 0;
+  width: 76px;
+  height: 76px;
   border: 4px solid #fff;
   background-color: #12121c;
   display: flex;
@@ -262,9 +267,18 @@
   }
 }
 
+// スマホは枠とリンクが横並びなので、リンクまで動かないよう枠だけを跳ねさせる。
+.goodsPlaced .goodsFrame {
+  animation: goodsPop 0.18s steps(3) both;
+
+  @media (min-width: 640px) {
+    animation: none;
+  }
+}
+
 .goodsIcon {
-  width: 82px;
-  height: 82px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
   image-rendering: pixelated;
 
@@ -275,32 +289,37 @@
 }
 
 .goodsEmpty {
-  font-size: 10px;
+  font-size: 8px;
   letter-spacing: 0.08em;
   text-align: center;
-  padding: 0 8px;
   opacity: 0.6;
 
   @media (min-width: 640px) {
+    padding: 0 8px;
     font-size: 13px;
   }
 }
 
-// 2行ぶんの高さを常に確保する（1行の作品名でも高さが変わらない）。
+// 広い画面では2行ぶんの高さを常に確保する（1行の作品名でも高さが変わらない）。
+// スマホは1行に収め、右上の設定ギア（44px + 余白 8px）に重ならない幅で切る。
 .goodsName {
-  width: 100%;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  max-width: calc(100% - 52px);
   font-size: 14px;
-  line-height: 20px;
-  text-align: center;
-  word-break: break-word;
+  line-height: 18px;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 
   @media (min-width: 640px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: none;
     height: 52px;
+    text-align: center;
+    white-space: normal;
+    word-break: break-word;
     font-size: 18px;
     line-height: 26px;
   }
@@ -318,36 +337,73 @@
   }
 }
 
-.goodsLink {
-  font-size: 10px;
-  line-height: 15px;
-  color: var(--accent) !important;
-  text-decoration: none;
-  border-bottom: 2px solid var(--accent);
-  padding-bottom: 2px;
-  white-space: nowrap;
-
-  @media (min-width: 640px) {
-    font-size: 13px;
-    line-height: 20px;
-    padding-bottom: 3px;
-  }
-
-  &:hover {
-    background-color: var(--accent);
-    color: var(--background) !important;
+// 幅 320px 級の画面では設定ギアの左に収まらない。名前も値段も一覧側に出ているので省く。
+@media (max-width: 339.98px) {
+  .goodsName,
+  .goodsPrice {
+    display: none;
   }
 }
 
-.goodsLinkPlaceholder {
+// 作品を開くいちばん大事な導線。スマホでは指で押しやすい塗りつぶしのボタンにする。
+.goodsLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  flex-shrink: 0;
   font-size: 10px;
-  line-height: 19px;
-  opacity: 0.6;
-  white-space: nowrap;
+  line-height: 15px;
+  text-align: center;
+  color: #fff !important;
+  text-decoration: none;
+  background-color: var(--accent);
 
   @media (min-width: 640px) {
+    display: block;
+    width: auto;
+    height: auto;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 3px;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: nowrap;
+    color: var(--accent) !important;
+    background-color: transparent;
+  }
+
+  @media (min-width: 640px) and (hover: hover) {
+    &:hover {
+      background-color: var(--accent);
+      color: var(--background) !important;
+    }
+  }
+}
+
+// スマホでは、選んだあとにボタンが出る場所を点線の枠で示しておく。
+.goodsLinkPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 2px dashed #fff;
+  font-size: 10px;
+  line-height: 15px;
+  text-align: center;
+  opacity: 0.6;
+
+  @media (min-width: 640px) {
+    display: block;
+    width: auto;
+    height: auto;
+    border: 0;
     font-size: 13px;
     line-height: 25px;
+    white-space: nowrap;
   }
 }
 
@@ -398,7 +454,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .keeperAvatar,
-  .goodsPlaced {
+  .goodsPlaced,
+  .goodsPlaced .goodsFrame {
     animation: none;
   }
 
