@@ -75,9 +75,6 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://unpkg.com/nes.css@2.3.0/css/nes.min.css" />
       </head>
       <body className={`${pressStart2P.variable} ${dotGothic16.variable}`}>
         <LocaleProvider>{children}</LocaleProvider>

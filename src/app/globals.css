@@ -30,13 +30,10 @@ body {
   padding: 0;
 }
 
-/* NES.css も body に font-family を指定しているため、読み込み順に左右されないよう詳細度で上回る */
-html body {
-  font-family: var(--font-dot-gothic-16), sans-serif;
-}
-
 body {
   color: var(--foreground);
+  font-family: var(--font-dot-gothic-16), sans-serif;
+  -webkit-font-smoothing: antialiased;
   image-rendering: -moz-crisp-edges;
   image-rendering: -webkit-crisp-edges;
   image-rendering: pixelated;
@@ -46,7 +43,7 @@ body {
   overflow-x: hidden;
 }
 
-/* NES.cssのデフォルト文字色を上書きして白色を強制適用 */
+/* 文字は白を既定にする。色を付けたい箇所はクラス側で !important を付けて上書きする */
 *,
 *::before,
 *::after {

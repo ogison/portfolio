@@ -50,5 +50,4 @@ npm run format
 
 - Design inspired by classic Famicom/NES games
 - Built with [Next.js](https://nextjs.org/)
-- UI components from [NES.css](https://nostalgic-css.github.io/NES.css/)
-- Font: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P)
+- Fonts: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), [DotGothic16](https://fonts.google.com/specimen/DotGothic16)

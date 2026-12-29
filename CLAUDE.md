@@ -108,17 +108,16 @@ Not covered by the toggle: page metadata and JSON-LD (`src/features/seo/`), OG t
 
 ## Styling
 
-Three layers coexist — know which one you are touching:
+Two layers coexist — know which one you are touching:
 
 1. **SCSS Modules** (`*.module.scss`) — where nearly all component styling actually lives
-2. **NES.css 2.3.0 via CDN** — loaded by a `<link>` in `app/layout.tsx`; barely used now that the header buttons are custom-styled, but still loaded and still affecting inherited `font-family` on `button` elements
-3. **Tailwind v4** — `@import "tailwindcss"` in `globals.css`; used only in a few places (e.g. `PixelAvatar`'s sizing utilities)
+2. **Tailwind v4** — `@import "tailwindcss"` in `globals.css`; used only in a few places (e.g. `PixelAvatar`'s sizing utilities)
 
 Palette (`globals.css`): background `#000` (forced with `!important` on `html`/`body`), accent `#e60012`, success `#33ff33`, info `#3333ff`.
 
 Two global rules in `globals.css` will fight you if you don't know about them:
 
-- `*, *::before, *::after { color: #ffffff !important; }` overrides NES.css text colors — **any colored text needs its own `!important`**. Because that selector's specificity is 0,0,0, a class in a `*.module.scss` beats it (`MessageWindow`'s `.link`, `SettingsMenu`'s `.trigger`). Watch for this on any `nes-btn` with a text label: the default variant is white-on-white and the label goes invisible.
+- `*, *::before, *::after { color: #ffffff !important; }` makes white the default everywhere — **any colored text needs its own `!important`**. Because that selector's specificity is 0,0,0, a class in a `*.module.scss` beats it (`MessageWindow`'s `.link`, `SettingsMenu`'s `.trigger`).
 - Custom Famicom cursors (`public/cursors/*.svg`) are applied with `!important` under `@media (hover: hover) and (pointer: fine)`
 
 Because `*` also matches children, a colored parent does not pass its color down: nested elements need `color: inherit !important` (see `.menuItem span` in `MenuGrid.module.scss`).
