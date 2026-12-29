@@ -63,6 +63,16 @@ Work icons are SVGs under `public/images/works/`.
 
 **Typewriter + remount-by-key.** `MessageWindow` types text out character by character (`calculateTypingPlan` scales the per-character speed so any message finishes within 4s — long messages advance several characters per tick). It has no imperative replay API — callers force a replay by changing its `key`: `Home.tsx` bumps a `menuSelectKey` counter so re-selecting the same menu item replays, and `WorksPageContent` keys on `selectedWork?.id`. Preserve this when refactoring.
 
+**Tap to advance.** Clicking/tapping `MessageWindow` completes the typing; once typed, it scrolls the text down if more is hidden below (clicks on links are ignored). The ▼ is shown on phones only while there is more to read; on wide screens it is always shown as decoration.
+
+**Phone layout (< 640px).** `/home` and `/shop` are locked to one screen (`height: 100svh` on `.gameContainer`) and stacked stage → message → commands, so the result of a tap is always visible. Long text and long goods lists scroll **inside** their window, never the page. Things that keep this working:
+
+- Every flex ancestor between `.gameContainer` and the scrolling element needs `min-height: 0`; dropping one lets the content push the commands off screen.
+- `100svh`, not `100dvh`/`100vh`: `html`/`body` use it too, otherwise the page scrolls by the height of the address bar.
+- The message is moved above the commands with `order: -1` only; the DOM (and screen reader / focus) order stays commands → message.
+- Tap targets are at least 44px on phones. `:hover` colors are wrapped in `@media (hover: hover)` because they stick after a tap.
+- Styles are mobile-first: the base rule is the phone value and `@media (min-width: 640px)` restores the desktop one. When changing a base value, check the desktop block still sets it.
+
 **Sound.** `src/features/message/useSound.ts` exports `useSound` (per-audio-element playback) and `useSoundSettings` (the global on/off flag). State is persisted in `localStorage` under `portfolio-sound-enabled` and synced two ways: the native `storage` event for other tabs, and a custom `window` event named `soundToggle` for other components in the same tab. Any new component reading or writing the flag must dispatch `soundToggle` after writing, or the settings panel and the message window fall out of sync. **Sound defaults to ON.** Note that `useSoundSettings` only exposes a `toggleSound()` — `SettingsMenu` gets explicit ON/OFF buttons by toggling only when the requested state differs from the current one.
 
 **Settings menu.** `src/components/SettingsMenu.tsx` is the header's single gear button; it owns both user-facing preferences (language and sound). The dropdown is **only mounted while open** — that is deliberate, not incidental: `soundEnabled` comes from `localStorage` during the first render, so rendering it on page load would produce a hydration mismatch. Keep new `localStorage`-derived UI inside the panel, or apply the `mounted`-flag pattern below. Closing is handled by a `mousedown` listener outside the container and by Escape (which restores focus to the gear).
@@ -74,7 +84,7 @@ Work icons are SVGs under `public/images/works/`.
 
 The sound hooks are the exception: `useSound`/`useSoundSettings` read `localStorage` inside their `useState` initializers. Nothing renders that state on page load today (the settings panel is unmounted while closed), so no mismatch surfaces — but any component that shows sound state outside the panel will resurrect it. Follow the `MenuGrid`/`useHeaderStats` pattern in new code rather than copying the hooks.
 
-**Keyboard navigation.** `MenuGrid` (single-column command list: ↑↓ move by 1 and wrap, ←→ do nothing, Enter/Space select) and `WorksShowcase`'s goods list (↑↓ cycle through the works **and** the trailing 「みせを でる」 row, Enter/Space select) handle their own `onKeyDown` on a `tabIndex={0}` container. The title screen listens for Enter on `document`.
+**Keyboard navigation.** `MenuGrid` (single-column command list, shown as 2x2 on phones: ↑↓ move by 1 and wrap, ←→ do nothing, Enter/Space select) and `WorksShowcase`'s goods list (↑↓ cycle through the works **and** the trailing 「みせを でる」 row, Enter/Space select) handle their own `onKeyDown` on a `tabIndex={0}` container. The rows are real `<button>`s for screen readers but have `tabIndex={-1}`, so the container stays the single tab stop. The title screen listens for Enter on `document`.
 
 ## Internationalization (ja / en)
 
@@ -89,28 +99,30 @@ Rules when adding or editing content:
 - **SSR and the first client render are always `ja`** (`DEFAULT_LOCALE`). Never read `localStorage` in a `useState` initializer — that is exactly the bug the sound hooks have.
 - **`MessageWindow` must re-type on locale change** — `locale` is in its typing-effect dependency array. Its random `about` pick is held in a `useRef` so switching languages keeps the same episode instead of rerolling.
 - **The contact message must literally contain `GitHub`, `X/Twitter`, and `Qiita`** in both locales — `formatContactText` linkifies by substring match, so rewording those parentheticals silently kills the links.
-- **`welcome`'s bullet list must match the menu labels** in `Home.tsx` for that locale.
+- **`welcome`'s bullet list must match the menu labels** (`label` + `note`) in `Home.tsx` for that locale.
+- **The contact message's link lines must start with `・` or `*`** — `formatContactText` uses that to give those lines a 44px tap height.
 - **`about` should have the same number of entries in both locales** (the index is reused across a language switch).
-- Locale-independent chrome (`NAME` / `JOB` / `LV` / `HP` / `MP`, `OPEN PROJECT`, `PRESS ENTER KEY`, prices in `G`) is intentionally left in English as retro-game styling — don't translate it. The settings panel is the exception: its section labels read `げんご` / `サウンド` in Japanese, matching the in-world tone of the menu items.
+- Locale-independent chrome (`NAME` / `JOB` / `LV` / `HP` / `MP`, `OPEN PROJECT`, `PRESS ENTER KEY` / `TAP TO START` on touch devices, prices in `G`) is intentionally left in English as retro-game styling — don't translate it. The settings panel is the exception: its section labels read `げんご` / `サウンド` in Japanese, matching the in-world tone of the menu items.
 
 Not covered by the toggle: page metadata and JSON-LD (`src/features/seo/`), OG tags, `sitemap.ts`, and `public/manifest.json` are still Japanese-only, since a client-side toggle cannot vary server-rendered `<head>`. Moving to `/ja` + `/en` route segments is what that would require.
 
 ## Styling
 
-Three layers coexist — know which one you are touching:
+Two layers coexist — know which one you are touching:
 
 1. **SCSS Modules** (`*.module.scss`) — where nearly all component styling actually lives
-2. **NES.css 2.3.0 via CDN** — loaded by a `<link>` in `app/layout.tsx`; barely used now that the header buttons are custom-styled, but still loaded and still affecting inherited `font-family` on `button` elements
-3. **Tailwind v4** — `@import "tailwindcss"` in `globals.css`; used only in a few places (e.g. `PixelAvatar`'s sizing utilities)
+2. **Tailwind v4** — `@import "tailwindcss"` in `globals.css`; used only in a few places (e.g. `PixelAvatar`'s sizing utilities)
 
 Palette (`globals.css`): background `#000` (forced with `!important` on `html`/`body`), accent `#e60012`, success `#33ff33`, info `#3333ff`.
 
 Two global rules in `globals.css` will fight you if you don't know about them:
 
-- `*, *::before, *::after { color: #ffffff !important; }` overrides NES.css text colors — **any colored text needs its own `!important`**. Because that selector's specificity is 0,0,0, a class in a `*.module.scss` beats it (`MessageWindow`'s `.link`, `SettingsMenu`'s `.trigger`). Watch for this on any `nes-btn` with a text label: the default variant is white-on-white and the label goes invisible.
+- `*, *::before, *::after { color: #ffffff !important; }` makes white the default everywhere — **any colored text needs its own `!important`**. Because that selector's specificity is 0,0,0, a class in a `*.module.scss` beats it (`MessageWindow`'s `.link`, `SettingsMenu`'s `.trigger`).
 - Custom Famicom cursors (`public/cursors/*.svg`) are applied with `!important` under `@media (hover: hover) and (pointer: fine)`
 
-Fonts: `Press Start 2P` via `next/font` (exposed as `--font-press-start-2p`, applied through the `.font-press-start` class); body defaults to `DotGothic16`. `image-rendering: pixelated` is set globally on `body`.
+Because `*` also matches children, a colored parent does not pass its color down: nested elements need `color: inherit !important` (see `.menuItem span` in `MenuGrid.module.scss`).
+
+Fonts: both come from `next/font` in `app/layout.tsx`. `DotGothic16` (`--font-dot-gothic-16`) is the body default; `Press Start 2P` (`--font-press-start-2p`) is applied through the `.font-press-start` class. Use the CSS variables, not the literal family names. `DotGothic16` has `preload: false` on purpose — its Japanese glyphs are split into many files and only the needed ones are downloaded. `image-rendering: pixelated` is set globally on `body`.
 
 ## SEO
 

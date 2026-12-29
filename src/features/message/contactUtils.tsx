@@ -36,11 +36,15 @@ function ContactLink({ href, children, className }: ContactLinkProps) {
 export function formatContactText(
   text: string,
   isTypingComplete: boolean,
-  linkClassName?: string
+  linkClassName?: string,
+  /** リンクが入る行（箇条書きの行）に付ける。文字送りの途中から同じ行に付く。 */
+  linkLineClassName?: string
 ): React.ReactNode {
+  const getLineClassName = (line: string) => (/^[・*]/.test(line) ? linkLineClassName : undefined);
+
   if (!isTypingComplete) {
     return text.split("\n").map((line, index) => (
-      <span key={index}>
+      <span key={index} className={getLineClassName(line)}>
         {line}
         {index < text.split("\n").length - 1 && <br />}
       </span>
@@ -84,7 +88,7 @@ export function formatContactText(
     }
 
     return (
-      <span key={index}>
+      <span key={index} className={getLineClassName(line)}>
         {processedLine}
         {index < lines.length - 1 && <br />}
       </span>

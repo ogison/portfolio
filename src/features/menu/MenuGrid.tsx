@@ -6,19 +6,27 @@ import { type Locale, useLocale } from "@/features/i18n/LocaleProvider";
 
 export type MenuItem = "welcome" | "about" | "skills" | "works" | "contact";
 
+export interface MenuEntry {
+  id: MenuItem;
+  label: string;
+  /** 括弧書きの補足。スマホでは2行目に小さく出し、広い画面では label に続けて並べる。 */
+  note?: string;
+}
+
 const titleByLocale: Record<Locale, string> = {
   ja: "コマンド",
   en: "COMMAND",
 };
 
-// コマンドは縦1列に並べる。↑↓ は1つずつ移動し、←→ は動かない。
+// コマンドは縦1列に並べる（スマホだけ見た目を2列にしている）。
+// ↑↓ は1つずつ移動し、←→ は動かない。
 const COL_COUNT = 1;
 
 interface MenuGridProps {
   activeIndex: number;
   onMenuSelect: (item: MenuItem) => void;
   onMenuChange: (index: number) => void;
-  menuItems: Array<{ id: MenuItem; label: string }>;
+  menuItems: MenuEntry[];
 }
 
 export default function MenuGrid({
@@ -64,6 +72,21 @@ export default function MenuGrid({
     }
   };
 
+  // ボタンにフォーカスがあるときに Space を押すと、keydown の決定に加えて
+  // ブラウザ標準のクリックも走り、二重に決定されることがあるので止める。
+  const handleKeyUp = (e: React.KeyboardEvent) => {
+    if (e.key === " ") {
+      e.preventDefault();
+    }
+  };
+
+  const renderLabel = (item: MenuEntry) => (
+    <span>
+      {item.label}
+      {item.note && <span className={styles.note}>{item.note}</span>}
+    </span>
+  );
+
   if (!mounted) {
     return (
       <div className={styles.container}>
@@ -73,7 +96,7 @@ export default function MenuGrid({
         <div className={styles.menuGrid}>
           {menuItems.map((item) => (
             <div key={item.id} className={styles.menuItem}>
-              {item.label}
+              {renderLabel(item)}
             </div>
           ))}
         </div>
@@ -82,19 +105,29 @@ export default function MenuGrid({
   }
 
   return (
-    <div className={styles.container} tabIndex={0} onKeyDown={handleKeyDown}>
+    <div
+      className={styles.container}
+      role="group"
+      aria-label={titleByLocale[locale]}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
+    >
       <span className={styles.cornerBottomLeft} aria-hidden="true"></span>
       <span className={styles.cornerBottomRight} aria-hidden="true"></span>
       <p className={styles.title}>{titleByLocale[locale]}</p>
       <div className={styles.menuGrid}>
         {menuItems.map((item, index) => (
-          <div
+          // キー操作は親の枠がまとめて受け持つので、Tab では1つずつ止まらないようにする。
+          <button
             key={item.id}
+            type="button"
+            tabIndex={-1}
             className={`${styles.menuItem} ${index === activeIndex ? styles.active : ""}`}
             onClick={() => onMenuSelect(item.id)}
           >
-            {item.label}
-          </div>
+            {renderLabel(item)}
+          </button>
         ))}
       </div>
     </div>

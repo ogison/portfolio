@@ -1,9 +1,14 @@
 .gameContainer {
   width: 100%;
   max-width: 1200px;
-  min-height: 100dvh;
+  // スマホは携帯ゲーム機のように全体を1画面へ固定し、長い文章は枠の中だけでスクロールさせる。
+  // アドレスバーが出ていても隠れないよう svh を使い、極端に低い画面ではページごとスクロールさせる。
+  height: 100vh;
+  height: 100svh;
+  min-height: 440px;
   border: 4px solid #fff;
-  padding: 8px;
+  padding: 4px;
+  touch-action: manipulation;
   background-color: var(--background);
   display: flex;
   flex-direction: column;
@@ -11,6 +16,8 @@
   box-sizing: border-box;
 
   @media (min-width: 640px) {
+    height: auto;
+    min-height: 100dvh;
     padding: 16px;
   }
 }
@@ -18,21 +25,24 @@
 .main {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
   flex: 1;
+  min-height: 0;
 
   @media (min-width: 640px) {
     gap: 1rem;
   }
 }
 
-// スマホは「舞台 → コマンド → メッセージ」の縦積み、
+// スマホは「舞台 → メッセージ → コマンド」の縦積み。コマンドは親指の届く下側に置き、
+// 押した結果がすぐ上に出るようにする。
 // 画面が広いときはコマンドとメッセージを横に並べる（DQのたたかい画面と同じ配置）。
 .commandRow {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
   flex: 1;
+  min-height: 0;
 
   @media (min-width: 640px) {
     flex-direction: row;
@@ -59,9 +69,12 @@
 .message {
   display: flex;
   flex: 1;
-  min-height: 200px;
+  // 読み上げとキー操作の順は「コマンド → メッセージ」のままにしたいので、見た目だけ入れ替える。
+  order: -1;
+  min-height: 0;
 
   @media (min-width: 640px) {
+    order: 0;
     min-height: auto;
   }
 }

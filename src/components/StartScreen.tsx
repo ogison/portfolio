@@ -63,7 +63,9 @@ export default function StartScreen() {
         <p className={styles.subtitle}>
           {/* 検索エンジンが /home をたどれるよう実リンクにする。遷移はフェードアウト後に行う。 */}
           <Link href="/home" onClick={(e) => e.preventDefault()}>
-            PRESS ENTER KEY
+            {/* 端末によらず両方を出力し、どちらを見せるかは CSS で決める（SSR と食い違わない）。 */}
+            <span className={styles.forKeyboard}>PRESS ENTER KEY</span>
+            <span className={styles.forTouch}>TAP TO START</span>
           </Link>
         </p>
         <p className={styles.lead}>{leadByLocale[locale]}</p>

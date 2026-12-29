@@ -3,7 +3,7 @@
 // 白以外の文字色はクラス側で `!important` を付けて上書きする（`::before` のカーソルも同様）。
 .container {
   border: 4px solid #fff;
-  padding: 0.5rem;
+  padding: 0.25rem 0.5rem;
   background-color: var(--background);
   position: relative;
   animation: windowOpen 0.12s steps(3) both;
@@ -68,33 +68,59 @@
   }
 }
 
-// コマンドは縦1列。DQのコマンドウィンドウと同じ並び。
+// 広い画面では縦1列（DQのコマンドウィンドウと同じ並び）。
+// スマホはメッセージの表示域を広く取るため 2x2 に詰める。
 .menuGrid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
+
+  @media (min-width: 640px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-// コマンド1行。指で押せるよう高さは 46px 以上を確保する。
+// コマンド1つ。指で押せるよう高さは 46px 以上を確保する。
 .menuItem {
   cursor: pointer;
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 46px;
-  padding: 0.25rem 0.5rem 0.25rem 1.75rem;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 0.25rem 0 0.25rem 1.375rem;
+  border: 0;
+  background: none;
+  font-family: inherit;
   font-size: 0.9375rem;
-  line-height: 1.4;
+  line-height: 1.3;
+  text-align: left;
   white-space: normal;
   word-break: break-word;
 
   @media (min-width: 640px) {
+    min-height: 46px;
+    padding: 0.25rem 0.5rem 0.25rem 1.75rem;
     font-size: 1.125rem;
+    line-height: 1.4;
   }
 
-  &:hover {
+  // globals.css の `*` 指定は子要素にも直接効くので、ラベルの色は親に合わせ直す。
+  span {
+    color: inherit !important;
+  }
+
+  &:active {
     color: var(--accent) !important;
-    transform: translateX(2px);
+  }
+
+  // タッチ端末では hover が指を離したあとも残るため、マウスのときだけ効かせる。
+  @media (hover: hover) {
+    &:hover {
+      color: var(--accent) !important;
+      transform: translateX(2px);
+    }
   }
 
   // アクティブ状態
@@ -110,6 +136,16 @@
       color: var(--accent) !important;
       animation: blink 1s step-end infinite;
     }
+  }
+}
+
+.note {
+  display: block;
+  font-size: 0.8125rem;
+
+  @media (min-width: 640px) {
+    display: inline;
+    font-size: inherit;
   }
 }
 

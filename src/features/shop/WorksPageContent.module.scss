@@ -1,9 +1,13 @@
 .gameContainer {
   width: 100%;
   max-width: 1200px;
-  min-height: 100dvh;
+  // スマホは全体を1画面に固定する。考え方は Home.module.scss と同じ。
+  height: 100vh;
+  height: 100svh;
+  min-height: 440px;
   border: 4px solid #fff;
-  padding: 8px;
+  padding: 4px;
+  touch-action: manipulation;
   background-color: var(--background);
   display: flex;
   flex-direction: column;
@@ -11,6 +15,8 @@
   box-sizing: border-box;
 
   @media (min-width: 640px) {
+    height: auto;
+    min-height: 100dvh;
     padding: 16px;
   }
 }
@@ -18,20 +24,23 @@
 .main {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
   flex: 1;
+  min-height: 0;
 
   @media (min-width: 640px) {
     gap: 1rem;
   }
 }
 
-// /home と同じく、スマホは縦積み、広い画面では一覧とメッセージを横に並べる。
+// /home と同じく、スマホは「舞台 → メッセージ → 一覧」の縦積み、
+// 広い画面では一覧とメッセージを横に並べる。
 .goodsRow {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.25rem;
   flex: 1;
+  min-height: 0;
 
   @media (min-width: 640px) {
     flex-direction: row;
@@ -43,6 +52,8 @@
 .goods {
   display: flex;
   flex-direction: column;
+  // 画面が低いときや品物が増えたときは、一覧のほうを縮めて枠の中でスクロールさせる。
+  min-height: 0;
 
   @media (min-width: 640px) {
     width: 430px;
@@ -57,10 +68,15 @@
 
 .message {
   display: flex;
-  flex: 1;
-  min-height: 200px;
+  // 縮むのは一覧の側。説明文は最低でも 4 行ほど読める高さを保つ。
+  flex: 1 0 132px;
+  min-height: 0;
+  // 読み上げとキー操作の順は「一覧 → メッセージ」のままにしたいので、見た目だけ入れ替える。
+  order: -1;
 
   @media (min-width: 640px) {
+    flex: 1;
+    order: 0;
     min-height: auto;
   }
 }

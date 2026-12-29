@@ -3,12 +3,13 @@
 // 白以外の文字色はクラス側で `!important` を付けて上書きする（`::before` のカーソルも同様）。
 .container {
   border: 4px solid #fff;
-  padding: 0.5rem;
+  padding: 0.25rem 0.5rem;
   background-color: var(--background);
   position: relative;
   outline: none;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   animation: windowOpen 0.12s steps(3) both;
 
   @media (min-width: 640px) {
@@ -76,10 +77,17 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 2px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  @media (min-width: 640px) {
+    gap: 2px;
+    overflow-y: visible;
+  }
 }
 
-// 1行。指で押せるよう高さは 46px 以上を確保する。
+// 1行。指で押せるよう高さは 44px 以上を確保する。
 .listItem {
   cursor: pointer;
   position: relative;
@@ -87,12 +95,25 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  min-height: 46px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
   padding: 0.25rem 0.5rem 0.25rem 1.75rem;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
 
-  &:hover {
-    color: var(--accent) !important;
-    transform: translateX(2px);
+  @media (min-width: 640px) {
+    min-height: 46px;
+  }
+
+  // タッチ端末では hover が指を離したあとも残るため、マウスのときだけ効かせる。
+  @media (hover: hover) {
+    &:hover {
+      color: var(--accent) !important;
+      transform: translateX(2px);
+    }
   }
 
   &.active {
@@ -147,7 +168,7 @@
 .backLink {
   display: flex;
   align-items: center;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0.25rem 0.5rem 0.25rem 1.75rem;
   position: relative;
   color: #fff !important;
@@ -156,11 +177,14 @@
   transition: color 0.2s;
 
   @media (min-width: 640px) {
+    min-height: 46px;
     font-size: 1.125rem;
   }
 
-  &:hover {
-    color: var(--accent) !important;
+  @media (hover: hover) {
+    &:hover {
+      color: var(--accent) !important;
+    }
   }
 }
 
